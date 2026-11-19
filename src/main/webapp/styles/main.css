@@ -45,3 +45,8 @@ input[type="submit"] {
     clear: both;
     margin-bottom: 2em;
 }
+
+.error {
+    color: #b00020;
+    font-weight: 700;
+}

@@ -1,3 +1,6 @@
+<%@ page contentType="text/html; charset=UTF-8"
+         pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <!doctype html>
 <html>
 <head>
@@ -36,21 +39,28 @@
     <label>Hear From:</label>
     <span>${survey.hearSource}</span><br>
 
-    <label>Receive Updates:</label>
-    <span>${survey.receiveAnnouncements ? 'Yes' : 'No'}</span><br>
+    <c:if test="${survey.receiveAnnouncements}">
+            <label>Receive Updates:</label>
+            <span>Yes</span><br>
+    </c:if>
+    <c:if test="${survey.receiveSpecialOffers}">
+            <label>Receive Email:</label>
+            <span>Yes</span><br>
+    </c:if>
 
-    <label>Receive Email:</label>
-    <span>${survey.receiveSpecialOffers ? 'Yes' : 'No'}</span><br>
-
-    <label>Contact Via:</label>
-    <span>${survey.contactMethod}</span><br>
+    <c:if test="${survey.receiveAnnouncements}">
+        <label>Contact Via:</label>
+        <span>${survey.contactMethod}</span><br>
+    </c:if>
 
     <p>To enter another survey, click on the Back button in your browser or the Return button shown below.</p><br>
 
 
-    <form action="" method="get">
+    <form action="${pageContext.request.contextPath}/surveyList" method="post">
         <input type="hidden" name="action" value="join">
         <input type="submit" value="Return">
     </form>
+
+    <%@ include file="/includes/footer.jsp" %>
 </body>
 </html>

@@ -1,56 +1,51 @@
 package com.example.createweb.servlet;
 
-import java.io.*;
-
 import com.example.createweb.business.Survey;
-import jakarta.servlet.*;
-import jakarta.servlet.http.*;
-
 import com.example.createweb.business.User;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
+import java.io.IOException;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+
+import java.util.GregorianCalendar;
+import java.util.Calendar;
 
 public class SurveyServlet extends HttpServlet {
+
+    GregorianCalendar currentDate = new GregorianCalendar();
+
+    int currentYear = currentDate.get(Calendar.YEAR);
 
     @Override
     protected void doPost(HttpServletRequest request,
                           HttpServletResponse response)
             throws ServletException, IOException {
 
-        String url = "/index.html";
+        request.setAttribute(
+                "currentYear",
+                currentYear
+        );
 
-        // get current action
         String action = request.getParameter("action");
         if (action == null) {
-            action = "join"; // default action
+            action = "join";
         }
 
-        // perform action and set URL to appropriate page
-        if (action.equals("join")) {
-            url = "/index.html"; // the "join" page
-        } else if (action.equals("add")) {
+        // Step 7: write the action to the Tomcat console.
+        System.out.println("SurveyServlet action: " + action);
 
-            String firstName = request.getParameter("firstName");
-            String lastName = request.getParameter("lastName");
-            String email = request.getParameter("email");
-            String dateOfBirthStr = request.getParameter("dateOfBirth");
-            LocalDate dateOfBirth = LocalDate.parse(dateOfBirthStr);
+        // Step 9: write the same message to Tomcat's log file.
+        getServletContext().log("SurveyServlet action: " + action);
 
-            User user = new User(firstName, lastName, email, dateOfBirth);
-
-            String hearSource = request.getParameter("whereHear");
-            boolean receiveAnnouncements = request.getParameter("yes1") != null;
-            boolean receiveSpecialOffers = request.getParameter("yes2") != null;
-
-            String contactMethod = request.getParameter("contact");
-
-            Survey survey = new Survey(user, hearSource, receiveAnnouncements, receiveSpecialOffers, contactMethod);
-
-            request.setAttribute("survey", survey);
-            url = "/thanks.jsp";
+        String url = "/index.jsp";
+        if (action.equals("add")) {
+            url = addSurvey(request);
         }
 
-        // forward request and response objects to specified URL
         getServletContext()
                 .getRequestDispatcher(url)
                 .forward(request, response);
@@ -62,4 +57,49 @@ public class SurveyServlet extends HttpServlet {
             throws ServletException, IOException {
         doPost(request, response);
     }
+
+    private String addSurvey(HttpServletRequest request) {
+        String firstName = getTrimmedParameter(request, "firstName");
+        String lastName = getTrimmedParameter(request, "lastName");
+        String email = getTrimmedParameter(request, "email");
+        String dateOfBirthValue = getTrimmedParameter(request, "dateOfBirth");
+        String hearSource = getTrimmedParameter(request, "whereHear");
+
+        request.setAttribute("firstName", firstName);
+        request.setAttribute("lastName", lastName);
+        request.setAttribute("email", email);
+        request.setAttribute("dateOfBirth", dateOfBirthValue);
+
+        if (firstName.isEmpty() || lastName.isEmpty() || email.isEmpty()
+                || dateOfBirthValue.isEmpty() || hearSource.isEmpty()) {
+            request.setAttribute("message",
+                    "First name, last name, email, date of birth, and survey source are required.");
+            return "/index.jsp";
+        }
+
+        final LocalDate dateOfBirth;
+        try {
+            dateOfBirth = LocalDate.parse(dateOfBirthValue);
+        } catch (DateTimeParseException exception) {
+            request.setAttribute("message", "Date of birth is not valid.");
+            return "/index.jsp";
+        }
+
+        User user = new User(firstName, lastName, email, dateOfBirth);
+        boolean receiveAnnouncements = request.getParameter("yes1") != null;
+        boolean receiveSpecialOffers = request.getParameter("yes2") != null;
+        String contactMethod = getTrimmedParameter(request, "contact");
+
+        Survey survey = new Survey(user, hearSource, receiveAnnouncements,
+                receiveSpecialOffers, contactMethod);
+        request.setAttribute("survey", survey);
+        return "/thanks.jsp";
+    }
+
+    private String getTrimmedParameter(HttpServletRequest request, String name) {
+        String value = request.getParameter(name);
+        return value == null ? "" : value.trim();
+    }
+
+
 }
