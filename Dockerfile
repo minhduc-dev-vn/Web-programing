@@ -10,7 +10,7 @@ COPY src ./src
 RUN mvn -B clean package -DskipTests
 
 # Stage 2: Run WAR on Tomcat
-FROM tomcat:10.1-jdk21-temurin
+FROM tomcat:10.1-jdk25-temurin
 
 RUN rm -rf /usr/local/tomcat/webapps/*
 
