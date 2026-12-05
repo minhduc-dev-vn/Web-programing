@@ -1,12 +1,18 @@
 package com.example.shopcart.business;
 
-public class Product {
+import java.io.Serializable;
+import java.text.NumberFormat;
+import java.util.Locale;
+
+public class Product implements Serializable {
     private String id;
     private String desc;
     private double price;
 
     public Product() {
-
+        this.id = "";
+        this.desc = "";
+        this.price = 0;
     }
 
     public Product(String id, String desc, double price) {
@@ -37,5 +43,10 @@ public class Product {
 
     public double getPrice() {
         return price;
+    }
+
+    public String getPriceCurrencyFormat() {
+        NumberFormat currency = NumberFormat.getCurrencyInstance(Locale.US);
+        return currency.format(price);
     }
 }

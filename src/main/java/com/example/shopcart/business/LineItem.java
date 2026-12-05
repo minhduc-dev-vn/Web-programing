@@ -1,6 +1,10 @@
 package com.example.shopcart.business;
 
-public class LineItem {
+import java.io.Serializable;
+import java.text.NumberFormat;
+import java.util.Locale;
+
+public class LineItem implements Serializable {
     private  Product product;
     private int quantity;
 
@@ -30,5 +34,10 @@ public class LineItem {
 
     public double getTotal() {
         return this.quantity * product.getPrice();
+    }
+
+    public String getTotalCurrencyFormat() {
+        NumberFormat currency = NumberFormat.getCurrencyInstance(Locale.US);
+        return currency.format(this.getTotal());
     }
 }
