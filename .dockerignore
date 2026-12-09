@@ -1,0 +1,24 @@
+# Build outputs
+target/
+
+# IDE & local server configs
+.idea/
+*.iml
+.smarttomcat/
+.vscode/
+
+# Git & Docker metadata
+.git/
+.gitignore
+Dockerfile
+.dockerignore
+
+# Maven wrapper (using Maven from build image)
+.mvn/
+mvnw
+mvnw.cmd
+
+# OS & log files
+*.log
+.DS_Store
+Thumbs.db
