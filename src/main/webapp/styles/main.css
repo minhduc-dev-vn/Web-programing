@@ -3,27 +3,29 @@ body {
     font-size: 11pt;
     margin-top: 2.5em;
     margin-left: 5em;
-    margin-right: 20em;
+    margin-right: 5em;
 }
 
 h1 {
     font-weight: 800;
-    color: red;
-}
-
-h2 {
-    font-weight: 600;
-    color: rgb(255 0 0 / 0.81);
+    color: teal;
 }
 
 label {
     float: left;
-    width: 6em;
+    width: 7.5em;
+    font-weight: 600;
     margin-bottom: 0.5em;
 }
 
 input[type="text"], input[type="email"], #date {
-    width: 15em;
+    width: 16em;
+    margin-left: 0.5em;
+    margin-bottom: 0.5em;
+}
+
+span {
+    display: inline-block;
     margin-left: 0.5em;
     margin-bottom: 0.5em;
 }
@@ -32,18 +34,18 @@ br {
     clear: both;
 }
 
-.contact-row label {
-    width: 10em;
+.pad_top {
+    padding-top: 0.25em;
 }
 
-.contact-row p {
-    margin: 0;
+.margin_left {
+    margin-left: 0.5em;
 }
-
 
 input[type="submit"] {
     clear: both;
-    margin-bottom: 2em;
+    margin-top: 0.5em;
+    margin-bottom: 1.5em;
 }
 
 .error {

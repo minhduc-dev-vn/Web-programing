@@ -1,49 +1,37 @@
 package com.example.createweb.servlet;
 
-import com.example.createweb.business.Survey;
 import com.example.createweb.business.User;
+import com.example.createweb.data.UserDB;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
-import java.util.GregorianCalendar;
-import java.util.Calendar;
-
 public class SurveyServlet extends HttpServlet {
-
-    GregorianCalendar currentDate = new GregorianCalendar();
-
-    int currentYear = currentDate.get(Calendar.YEAR);
 
     @Override
     protected void doPost(HttpServletRequest request,
                           HttpServletResponse response)
             throws ServletException, IOException {
 
-        request.setAttribute(
-                "currentYear",
-                currentYear
-        );
+        request.setAttribute("currentYear", LocalDate.now().getYear());
 
         String action = request.getParameter("action");
         if (action == null) {
             action = "join";
         }
 
-        // Step 7: write the action to the Tomcat console.
         System.out.println("SurveyServlet action: " + action);
-
-        // Step 9: write the same message to Tomcat's log file.
         getServletContext().log("SurveyServlet action: " + action);
 
         String url = "/index.jsp";
         if (action.equals("add")) {
-            url = addSurvey(request);
+            url = addUser(request);
         }
 
         getServletContext()
@@ -58,41 +46,49 @@ public class SurveyServlet extends HttpServlet {
         doPost(request, response);
     }
 
-    private String addSurvey(HttpServletRequest request) {
+    private String addUser(HttpServletRequest request) {
         String firstName = getTrimmedParameter(request, "firstName");
         String lastName = getTrimmedParameter(request, "lastName");
         String email = getTrimmedParameter(request, "email");
         String dateOfBirthValue = getTrimmedParameter(request, "dateOfBirth");
-        String hearSource = getTrimmedParameter(request, "whereHear");
 
-        request.setAttribute("firstName", firstName);
-        request.setAttribute("lastName", lastName);
-        request.setAttribute("email", email);
         request.setAttribute("dateOfBirth", dateOfBirthValue);
 
-        if (firstName.isEmpty() || lastName.isEmpty() || email.isEmpty()
-                || dateOfBirthValue.isEmpty() || hearSource.isEmpty()) {
-            request.setAttribute("message",
-                    "First name, last name, email, date of birth, and survey source are required.");
-            return "/index.jsp";
-        }
-
-        final LocalDate dateOfBirth;
-        try {
-            dateOfBirth = LocalDate.parse(dateOfBirthValue);
-        } catch (DateTimeParseException exception) {
-            request.setAttribute("message", "Date of birth is not valid.");
-            return "/index.jsp";
+        LocalDate dateOfBirth = null;
+        if (!dateOfBirthValue.isEmpty()) {
+            try {
+                dateOfBirth = LocalDate.parse(dateOfBirthValue);
+            } catch (DateTimeParseException exception) {
+                User user = new User(firstName, lastName, email, null);
+                request.setAttribute("user", user);
+                request.setAttribute("message", "Date of birth is not valid.");
+                return "/index.jsp";
+            }
         }
 
         User user = new User(firstName, lastName, email, dateOfBirth);
-        boolean receiveAnnouncements = request.getParameter("yes1") != null;
-        boolean receiveSpecialOffers = request.getParameter("yes2") != null;
-        String contactMethod = getTrimmedParameter(request, "contact");
+        request.setAttribute("user", user);
 
-        Survey survey = new Survey(user, hearSource, receiveAnnouncements,
-                receiveSpecialOffers, contactMethod);
-        request.setAttribute("survey", survey);
+        if (firstName.isEmpty() || lastName.isEmpty() || email.isEmpty()) {
+            request.setAttribute("message",
+                    "Please fill out Email, First Name, and Last Name.");
+            return "/index.jsp";
+        }
+
+        try {
+            if (UserDB.emailExists(user.getEmail())) {
+                request.setAttribute("message",
+                        "This email address already exists. Please enter another email address.");
+                return "/index.jsp";
+            }
+            UserDB.insert(user);
+        } catch (SQLException exception) {
+            getServletContext().log("Database error in SurveyServlet", exception);
+            request.setAttribute("message",
+                    "Unable to save your information to the database. Please try again later.");
+            return "/index.jsp";
+        }
+
         return "/thanks.jsp";
     }
 
@@ -100,6 +96,4 @@ public class SurveyServlet extends HttpServlet {
         String value = request.getParameter(name);
         return value == null ? "" : value.trim();
     }
-
-
 }
