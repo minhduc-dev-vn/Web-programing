@@ -10,6 +10,8 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
+import jakarta.mail.MessagingException;
+import com.example.createweb.util.MailUtilLocal;
 
 //@WebServlet(value = "/emailList")
 public class EmailListServlet extends HttpServlet {
@@ -45,6 +47,34 @@ public class EmailListServlet extends HttpServlet {
                 message = "";
                 url = "/thanks.jsp";
                 UserDB.insert(user);
+
+                // send email to user
+                String to = email;
+                String from = "email_list@murach.com";
+                String subject = "Welcome to our email list";
+                String body = "Dear " + firstName + ",\n\n"
+                        + "Thanks for joining our email list. "
+                        + "We'll make sure to send "
+                        + "you announcements about new products "
+                        + "and promotions.\n"
+                        + "Have a great day and thanks again!\n\n"
+                        + "Kelly Slivkoff\n"
+                        + "Mike Murach & Associates";
+
+                boolean isBodyHTML = false;
+
+                try {
+                    MailUtilLocal.sendMail(to, from, subject, body, isBodyHTML);
+                } catch (MessagingException e) {
+                    String errorMessage =
+                            "ERROR: Unable to send email. "
+                                    + "Check Tomcat logs for details.<br>"
+                                    + "ERROR MESSAGE: " + e.getMessage();
+
+                    request.setAttribute("errorMessage", errorMessage);
+
+                    this.log("Unable to send email.", e);
+                }
             }
             request.setAttribute("user", user);
             request.setAttribute("message", message);
