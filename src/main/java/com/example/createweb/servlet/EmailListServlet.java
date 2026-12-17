@@ -10,9 +10,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 
-public class SurveyServlet extends HttpServlet {
+public class EmailList extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request,
@@ -50,23 +49,9 @@ public class SurveyServlet extends HttpServlet {
         String firstName = getTrimmedParameter(request, "firstName");
         String lastName = getTrimmedParameter(request, "lastName");
         String email = getTrimmedParameter(request, "email");
-        String dateOfBirthValue = getTrimmedParameter(request, "dateOfBirth");
 
-        request.setAttribute("dateOfBirth", dateOfBirthValue);
 
-        LocalDate dateOfBirth = null;
-        if (!dateOfBirthValue.isEmpty()) {
-            try {
-                dateOfBirth = LocalDate.parse(dateOfBirthValue);
-            } catch (DateTimeParseException exception) {
-                User user = new User(firstName, lastName, email, null);
-                request.setAttribute("user", user);
-                request.setAttribute("message", "Date of birth is not valid.");
-                return "/index.jsp";
-            }
-        }
-
-        User user = new User(firstName, lastName, email, dateOfBirth);
+        User user = new User(firstName, lastName, email);
         request.setAttribute("user", user);
 
         if (firstName.isEmpty() || lastName.isEmpty() || email.isEmpty()) {
@@ -76,7 +61,7 @@ public class SurveyServlet extends HttpServlet {
         }
 
         try {
-            if (UserDB.emailExists(user.getEmail())) {
+            if (UserDB.selectUser(user.getEmail()) != null) {
                 request.setAttribute("message",
                         "This email address already exists. Please enter another email address.");
                 return "/index.jsp";
