@@ -5,13 +5,13 @@
          https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd">
 
     <servlet>
-        <servlet-name>SurveyServlet</servlet-name>
-        <servlet-class>com.example.createweb.servlet.SurveyServlet</servlet-class>
+        <servlet-name>EmailListServlet</servlet-name>
+        <servlet-class>com.example.createweb.servlet.EmailListServlet</servlet-class>
     </servlet>
 
     <servlet-mapping>
-        <servlet-name>SurveyServlet</servlet-name>
-        <url-pattern>/surveyList</url-pattern>
+        <servlet-name>EmailListServlet</servlet-name>
+        <url-pattern>/emailList</url-pattern>
     </servlet-mapping>
 
     <session-config>
@@ -19,7 +19,7 @@
     </session-config>
 
     <welcome-file-list>
-        <welcome-file>surveyList</welcome-file>
+        <welcome-file>emailList</welcome-file>
     </welcome-file-list>
 
 

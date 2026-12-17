@@ -35,7 +35,7 @@ public class ConnectionPool {
 
     private DataSource createFallbackDataSource() {
         PGSimpleDataSource ds = new PGSimpleDataSource();
-        ds.setUrl("jdbc:postgresql://localhost:5432/User");
+        ds.setUrl("jdbc:postgresql://localhost:5432/murach");
         ds.setUser("postgres");
         ds.setPassword("1");
         return ds;

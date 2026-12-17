@@ -1,62 +1,72 @@
 package com.example.createweb.data;
 
-import com.example.createweb.business.User;
-import com.example.createweb.servlet.ConnectionPool;
 
-import java.sql.Connection;
-import java.sql.Date;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import com.example.createweb.business.User;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.NoResultException;
+import jakarta.persistence.TypedQuery;
+
 
 public class UserDB {
-
-    public static boolean emailExists(String email) throws SQLException {
-        ConnectionPool pool = ConnectionPool.getInstance();
-        Connection connection = pool.getConnection();
-        if (connection == null) {
-            throw new SQLException("Unable to obtain database connection.");
-        }
-
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-        String query = "SELECT 1 FROM users WHERE LOWER(email) = LOWER(?)";
-
+    public static void insert(User user) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        trans.begin();
         try {
-            ps = connection.prepareStatement(query);
-            ps.setString(1, email);
-            rs = ps.executeQuery();
-            return rs.next();
+            em.persist(user);
+            trans.commit();
+        } catch (Exception e) {
+            System.out.println(e);
+            trans.rollback();
         } finally {
-            DBUtil.closeResultSet(rs);
-            DBUtil.closeStatement(ps);
-            pool.freeConnection(connection);
+            em.close();
         }
     }
 
-    public static int insert(User user) throws SQLException {
-        ConnectionPool pool = ConnectionPool.getInstance();
-        Connection connection = pool.getConnection();
-        if (connection == null) {
-            throw new SQLException("Unable to obtain database connection.");
-        }
-
-        PreparedStatement ps = null;
-        String query = "INSERT INTO users (email, first_name, last_name, date_of_birth) "
-                     + "VALUES (?, ?, ?, ?)";
-
+    public static void update(User user) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        trans.begin();
         try {
-            ps = connection.prepareStatement(query);
-            ps.setString(1, user.getEmail());
-            ps.setString(2, user.getFirstName());
-            ps.setString(3, user.getLastName());
-            ps.setDate(4, user.getDateOfBirth() != null
-                    ? Date.valueOf(user.getDateOfBirth())
-                    : null);
-            return ps.executeUpdate();
+            em.merge(user);
+            trans.commit();
+        } catch (Exception e) {
+            System.out.println(e);
+            trans.rollback();
         } finally {
-            DBUtil.closeStatement(ps);
-            pool.freeConnection(connection);
+            em.close();
+        }
+    }
+
+    public static void delete(User user) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        trans.begin();
+        try {
+            em.remove(em.merge(user));
+            trans.commit();
+        } catch (Exception e) {
+            System.out.println(e);
+            trans.rollback();
+        } finally {
+            em.close();
+        }
+    }
+
+    public static User selectUser(String email) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        String qString = "select u from User u " +
+                "where u.email = :email";
+        TypedQuery<User> q = em.createQuery(qString, User.class);
+        q.setParameter("email", email);
+        try {
+            User user = q.getSingleResult();
+            return user;
+        } catch (NoResultException e) {
+            return null;
+        } finally {
+            em.close();
         }
     }
 }

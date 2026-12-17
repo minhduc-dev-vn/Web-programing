@@ -11,7 +11,7 @@
     <p>To join our email list, enter your name and email address below.</p>
     <p class="error"><i>${message}</i></p>
 
-    <form action="${pageContext.request.contextPath}/surveyList" method="post">
+    <form action="${pageContext.request.contextPath}/emailList" method="post">
         <input type="hidden" name="action" value="add">
 
         <label class="pad_top">Email:</label>
@@ -22,9 +22,6 @@
 
         <label class="pad_top">Last Name:</label>
         <input type="text" name="lastName" value="${user.lastName}" required><br>
-
-        <label class="pad_top">Date of Birth:</label>
-        <input id="date" type="date" name="dateOfBirth" value="${dateOfBirth}"><br>
 
         <label>&nbsp;</label>
         <input type="submit" value="Join Now" class="margin_left">

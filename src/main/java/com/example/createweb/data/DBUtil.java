@@ -1,15 +1,34 @@
 package com.example.createweb.data;
 
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
 public class DBUtil {
 
+    public static final EntityManagerFactory emf = Persistence.createEntityManagerFactory("emailListPU");
+
+    public static EntityManagerFactory getEmFactory() {
+        return emf;
+    }
+
     public static void closeStatement(Statement s) {
         try {
             if (s != null) {
                 s.close();
+            }
+        } catch (SQLException e) {
+            System.out.println(e);
+        }
+    }
+
+    public static void closePreparedStatement(Statement ps) {
+        try {
+            if (ps != null) {
+                ps.close();
             }
         } catch (SQLException e) {
             System.out.println(e);

@@ -20,14 +20,10 @@
     <label>Last Name:</label>
     <span>${user.lastName}</span><br>
 
-    <c:if test="${not empty user.dateOfBirth}">
-        <label>Date of Birth:</label>
-        <span>${user.dateOfBirth}</span><br>
-    </c:if>
 
     <p>To enter another email address, click on the Back button in your browser or the Return button shown below.</p>
 
-    <form action="${pageContext.request.contextPath}/surveyList" method="post">
+    <form action="${pageContext.request.contextPath}/emailList" method="post">
         <input type="hidden" name="action" value="join">
         <input type="submit" value="Return">
     </form>
